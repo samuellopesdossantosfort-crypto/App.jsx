@@ -844,7 +844,7 @@ function App() {
       const response = await fetch(
         "/local-api/api/conversations/ai",
         {
-          method: "PUT",
+          method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             conversation_ids: conversationIds,
