@@ -211,6 +211,33 @@ for (const [columnName, columnType] of agentColumns) {
 }
 
 // ======================================================
+// Preenche a base comercial padrão do agente Zenthor somente quando ela está vazia.
+// Bases de conhecimento personalizadas nunca são sobrescritas.
+db.prepare(`
+  UPDATE agents
+  SET knowledge_base = 'ZENTHOR VEYRON — INFORMAÇÕES COMERCIAIS OFICIAIS
+
+Serviço: criação de sites profissionais para empresas.
+
+OPÇÃO 1 — R$ 450,00 (pagamento único): site completo, desenvolvido e publicado na internet, com domínio próprio .com.br sujeito à disponibilidade. Pagamento de R$ 225,00 para iniciar e R$ 225,00 quando o site estiver pronto. Não há manutenção mensal obrigatória.
+
+OPÇÃO 2 — R$ 330,00 + R$ 70,00 por mês: site completo com manutenção mensal inclusa. Pagamento de R$ 165,00 para iniciar e R$ 165,00 quando o site estiver pronto. A mensalidade de R$ 70,00 cobre manutenção e atualizações de produtos, fotos e informações.
+
+PORTFÓLIO DEMONSTRATIVO (não afirmar que são clientes pagantes):
+Hamburgueria: https://smash-you-burger.vercel.app
+Açaiteria: https://acai-point-sorveteria.vercel.app
+Barbearia: https://black-bart-barbearia.vercel.app
+Beleza e estética: https://the-garden-beauty-hair.vercel.app
+Academia: https://exclusive-academia.vercel.app
+
+Contato: Instagram https://www.instagram.com/zenthorveyronoficial1/ | WhatsApp https://wa.me/5519997668064
+
+REGRAS: não inventar prazos, garantias, funcionalidades, valores ou condições. Ao perguntarem preço, explicar as duas opções com os valores e parcelas exatos. Ao pedirem exemplos, enviar o link do segmento relevante. Responder de forma natural, comercial e concisa, fazendo no máximo uma pergunta por mensagem.',
+      updated_at = CURRENT_TIMESTAMP
+  WHERE LOWER(TRIM(name)) = 'zenthor'
+    AND (knowledge_base IS NULL OR TRIM(knowledge_base) = '')
+`).run();
+
 // CONFIGURAÇÕES PADRÃO
 // ======================================================
 
