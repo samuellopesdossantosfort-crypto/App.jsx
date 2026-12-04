@@ -37,6 +37,8 @@ const emptyAgent = {
   provider: "ollama",
   model: "qwen3.5:4b",
   temperature: 0.7,
+  response_delay: 3,
+  response_length: "equilibrada",
   rules: "",
   knowledge_base: "",
   welcome_message: "",
@@ -45,7 +47,8 @@ const emptyAgent = {
   company_name: "",
   business_niche: "",
   business_description: "",
-  business_hours: "",
+  business_hours: "Segunda a sexta-feira, das 09h às 18h.",
+  knowledge_base: `ZENTHOR VEYRON — INFORMAÇÕES COMERCIAIS OFICIAIS\n\nServiço: criação de sites profissionais para empresas.\n\nOPÇÃO 1 — R$ 450,00 (pagamento único): site completo, desenvolvido e publicado na internet, com domínio próprio .com.br sujeito à disponibilidade. Pagamento de R$ 225,00 para iniciar e R$ 225,00 quando o site estiver pronto. Não há manutenção mensal obrigatória.\n\nOPÇÃO 2 — R$ 330,00 + R$ 70,00 por mês: site completo com manutenção mensal inclusa. Pagamento de R$ 165,00 para iniciar e R$ 165,00 quando o site estiver pronto. A mensalidade de R$ 70,00 cobre manutenção e atualizações de produtos, fotos e informações.\n\nPORTFÓLIO DEMONSTRATIVO (não afirmar que são clientes pagantes):\nHamburgueria: https://smash-you-burger.vercel.app\nAçaiteria: https://acai-point-sorveteria.vercel.app\nBarbearia: https://black-bart-barbearia.vercel.app\nBeleza e estética: https://the-garden-beauty-hair.vercel.app\nAcademia: https://exclusive-academia.vercel.app\n\nContato: Instagram https://www.instagram.com/zenthorveyronoficial1/ | WhatsApp https://wa.me/5519997668064\n\nREGRAS: não inventar prazos, garantias, funcionalidades, valores ou condições. Ao perguntarem preço, explicar as duas opções com os valores e parcelas exatos. Ao pedirem exemplos, enviar o link do segmento relevante. Responder de forma natural, comercial e concisa, fazendo no máximo uma pergunta por mensagem.`,
 };
 
 const defaultSettings = {
@@ -60,6 +63,8 @@ const defaultSettings = {
   theme: "dark",
   notifications_enabled: "1",
   ai_global_enabled: "0",
+  ai_response_delay: "3",
+  ai_response_length: "equilibrada",
   ai_default_agent_id: "",
   ollama_url: "http://127.0.0.1:11434",
   ollama_default_model: "qwen3.5:4b",
@@ -1890,6 +1895,33 @@ function App() {
                         updateSetting("ai_global_enabled", checked ? "1" : "0")
                       }
                     />
+
+                    <label style={fieldLabelStyle}>
+                      Atraso padrão das respostas (segundos)
+                      <input
+                        type="number"
+                        min="0"
+                        max="30"
+                        step="1"
+                        value={settings.ai_response_delay ?? "3"}
+                        onChange={(event) => updateSetting("ai_response_delay", String(Math.min(30, Math.max(0, Number(event.target.value) || 0))))}
+                        style={fieldInputStyle}
+                      />
+                    </label>
+
+                    <label style={fieldLabelStyle}>
+                      Tamanho padrão das respostas
+                      <select
+                        value={settings.ai_response_length || "equilibrada"}
+                        onChange={(event) => updateSetting("ai_response_length", event.target.value)}
+                        style={fieldInputStyle}
+                      >
+                        <option value="curta">Curta</option>
+                        <option value="equilibrada">Equilibrada</option>
+                        <option value="detalhada">Detalhada</option>
+                        <option value="personalizada">Personalizada</option>
+                      </select>
+                    </label>
 
                     <label style={fieldLabelStyle}>
                       Agente padrão
@@ -4494,6 +4526,33 @@ function App() {
                                 marginTop: "10px",
                               }}
                             />
+                          </label>
+
+                          <label style={fieldLabelStyle}>
+                            Atraso deste agente (segundos)
+                            <input
+                              type="number"
+                              min="0"
+                              max="30"
+                              step="1"
+                              value={agentForm.response_delay ?? 3}
+                              onChange={(e) => setAgentForm((p) => ({ ...p, response_delay: Math.min(30, Math.max(0, Number(e.target.value) || 0)) }))}
+                              style={fieldInputStyle}
+                            />
+                          </label>
+
+                          <label style={fieldLabelStyle}>
+                            Tamanho das respostas
+                            <select
+                              value={agentForm.response_length || "equilibrada"}
+                              onChange={(e) => setAgentForm((p) => ({ ...p, response_length: e.target.value }))}
+                              style={fieldInputStyle}
+                            >
+                              <option value="curta">Curta</option>
+                              <option value="equilibrada">Equilibrada</option>
+                              <option value="detalhada">Detalhada</option>
+                              <option value="personalizada">Personalizada</option>
+                            </select>
                           </label>
                         </>
                       )}
