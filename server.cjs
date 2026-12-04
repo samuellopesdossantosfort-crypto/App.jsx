@@ -842,8 +842,8 @@ function normalizeAgent(body, current = {}) {
     rules: textField("rules"),
     knowledge_base: textField("knowledge_base"),
     response_delay: body.response_delay === undefined
-      ? Math.min(30, Math.max(0, Number(current.response_delay ?? 3) || 0))
-      : Math.min(30, Math.max(0, Number(body.response_delay) || 0)),
+      ? (current.response_delay === undefined || current.response_delay === null ? -1 : Math.min(30, Math.max(-1, Number(current.response_delay) || 0)))
+      : (body.response_delay === null || body.response_delay === "" ? -1 : Math.min(30, Math.max(0, Number(body.response_delay) || 0))),
     response_length: ["curta", "equilibrada", "detalhada", "personalizada"].includes(String(body.response_length ?? current.response_length ?? "equilibrada"))
       ? String(body.response_length ?? current.response_length ?? "equilibrada")
       : "equilibrada",
@@ -1365,10 +1365,10 @@ async function handleAutomaticAIReply(conversationId, incomingMessage) {
 
     const configuredGlobalDelay = Number(getSetting("ai_response_delay", "3"));
     const globalDelay = Math.min(30, Math.max(0, Number.isFinite(configuredGlobalDelay) ? configuredGlobalDelay : 3));
-    const agentDelay = Math.min(30, Math.max(0, Number(agent.response_delay ?? globalDelay)));
-    const delayMs = agent.response_delay === null || agent.response_delay === undefined
+    const configuredAgentDelay = Number(agent.response_delay);
+    const delayMs = !Number.isFinite(configuredAgentDelay) || configuredAgentDelay < 0
       ? globalDelay * 1000
-      : agentDelay * 1000;
+      : Math.min(30, Math.max(0, configuredAgentDelay)) * 1000;
 
     if (delayMs > 0) {
       await new Promise((resolve) => setTimeout(resolve, delayMs));
