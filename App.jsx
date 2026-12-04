@@ -16,23 +16,11 @@ const menu = [
     items: [
       ["Agentes de IA", "✧"],
       ["Contatos", "♙"],
-      ["CRM e oportunidades", "▤"],
-      ["Funil de vendas", "⌁"],
-      ["Tarefas", "✓"],
-    ],
-  },
-  {
-    section: "AUTOMAÇÃO",
-    items: [
-      ["Automações", "⟳"],
-      ["Campanhas", "◈"],
-      ["Modelos de mensagens", "▧"],
     ],
   },
   {
     section: "SISTEMA",
     items: [
-      ["Relatórios", "▥"],
       ["Integrações", "⌘"],
       ["Configurações", "⚙"],
     ],
