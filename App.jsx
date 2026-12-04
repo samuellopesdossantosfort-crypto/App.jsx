@@ -38,7 +38,7 @@ const emptyAgent = {
   model: "qwen3.5:4b",
   temperature: 0.7,
   response_delay: null,
-  response_length: "equilibrada",
+  response_length: "global",
   rules: "",
   welcome_message: "",
   absence_message: "",
@@ -4544,10 +4544,11 @@ function App() {
                           <label style={fieldLabelStyle}>
                             Tamanho das respostas
                             <select
-                              value={agentForm.response_length || "equilibrada"}
+                              value={agentForm.response_length || "global"}
                               onChange={(e) => setAgentForm((p) => ({ ...p, response_length: e.target.value }))}
                               style={fieldInputStyle}
                             >
+                              <option value="global">Usar padrão global</option>
                               <option value="curta">Curta</option>
                               <option value="equilibrada">Equilibrada</option>
                               <option value="detalhada">Detalhada</option>
