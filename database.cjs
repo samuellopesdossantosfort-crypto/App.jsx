@@ -203,7 +203,7 @@ const agentColumns = [
   ["whatsapp_accounts", "TEXT DEFAULT ''"],
   ["activation_keywords", "TEXT DEFAULT ''"],
   ["response_delay", "INTEGER NOT NULL DEFAULT -1"],
-  ["response_length", "TEXT NOT NULL DEFAULT 'equilibrada'"],
+  ["response_length", "TEXT NOT NULL DEFAULT 'global'"],
 ];
 
 for (const [columnName, columnType] of agentColumns) {
