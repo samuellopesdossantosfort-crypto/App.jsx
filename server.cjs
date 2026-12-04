@@ -841,6 +841,12 @@ function normalizeAgent(body, current = {}) {
 
     rules: textField("rules"),
     knowledge_base: textField("knowledge_base"),
+    response_delay: body.response_delay === undefined
+      ? Math.min(30, Math.max(0, Number(current.response_delay ?? 3) || 0))
+      : Math.min(30, Math.max(0, Number(body.response_delay) || 0)),
+    response_length: ["curta", "equilibrada", "detalhada", "personalizada"].includes(String(body.response_length ?? current.response_length ?? "equilibrada"))
+      ? String(body.response_length ?? current.response_length ?? "equilibrada")
+      : "equilibrada",
     welcome_message: textField("welcome_message"),
     absence_message: textField("absence_message"),
 
@@ -864,6 +870,13 @@ function buildAgentSystemPrompt(agent) {
     "Responda em português brasileiro, de maneira natural, clara e objetiva.",
     "Não invente informações, preços, prazos ou condições que não estejam disponíveis.",
     "Não diga que realizou ações que não realizou.",
+    agent.response_length === "curta"
+      ? "TAMANHO DAS RESPOSTAS: seja breve, responda em poucas frases e vá direto ao ponto."
+      : agent.response_length === "detalhada"
+        ? "TAMANHO DAS RESPOSTAS: explique com detalhes úteis, mas sem repetir informações nem criar textos desnecessariamente longos."
+        : agent.response_length === "personalizada"
+          ? "TAMANHO DAS RESPOSTAS: siga exatamente as instruções personalizadas de tamanho e estilo definidas nas instruções principais e regras do agente."
+          : "TAMANHO DAS RESPOSTAS: use respostas equilibradas, claras e objetivas, com contexto suficiente sem exagerar.",
     "Quando não souber responder, seja transparente e solicite as informações necessárias.",
     agent.system_prompt,
 
@@ -1350,6 +1363,27 @@ async function handleAutomaticAIReply(conversationId, incomingMessage) {
 
     if (!agent) return;
 
+    const configuredGlobalDelay = Number(getSetting("ai_response_delay", "3"));
+    const globalDelay = Math.min(30, Math.max(0, Number.isFinite(configuredGlobalDelay) ? configuredGlobalDelay : 3));
+    const agentDelay = Math.min(30, Math.max(0, Number(agent.response_delay ?? globalDelay)));
+    const delayMs = agent.response_delay === null || agent.response_delay === undefined
+      ? globalDelay * 1000
+      : agentDelay * 1000;
+
+    if (delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+
+    // Confere novamente se o atendimento continua habilitado após a espera.
+    if (!toBoolean(getSetting("ai_global_enabled", "false")) || !toBoolean(getSetting("ai_auto_reply", "true"))) return;
+
+    const stillEnabled = db.prepare(`
+      SELECT ai_enabled, ai_agent_id
+      FROM conversations
+      WHERE id = ?
+    `).get(id);
+    if (!stillEnabled || Number(stillEnabled.ai_enabled) !== 1 || Number(stillEnabled.ai_agent_id) !== Number(agent.id)) return;
+
     const historyLimit = Math.min(
       100,
       Math.max(1, Number(getSetting("ai_max_history", "20")) || 20)
@@ -1690,9 +1724,11 @@ const server = http.createServer(async (req, res) => {
           whatsapp_accounts,
           activation_keywords,
           is_active,
-          provider
+          provider,
+          response_delay,
+          response_length
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         agent.name,
         agent.description,
@@ -1713,7 +1749,9 @@ const server = http.createServer(async (req, res) => {
         "",
         "",
         agent.is_active,
-        agent.provider
+        agent.provider,
+        agent.response_delay,
+        agent.response_length
       );
 
       const createdAgent = db.prepare(
@@ -1795,6 +1833,8 @@ const server = http.createServer(async (req, res) => {
             business_hours = ?,
             provider = ?,
             is_active = ?,
+            response_delay = ?,
+            response_length = ?,
             updated_at = CURRENT_TIMESTAMP
           WHERE id = ?
         `).run(
@@ -1816,6 +1856,8 @@ const server = http.createServer(async (req, res) => {
           agent.business_hours,
           agent.provider,
           agent.is_active,
+          agent.response_delay,
+          agent.response_length,
           id
         );
 
