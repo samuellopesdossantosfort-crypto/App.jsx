@@ -37,7 +37,7 @@ const emptyAgent = {
   provider: "ollama",
   model: "qwen3.5:4b",
   temperature: 0.7,
-  response_delay: 3,
+  response_delay: null,
   response_length: "equilibrada",
   rules: "",
   knowledge_base: "",
@@ -4535,8 +4535,9 @@ function App() {
                               min="0"
                               max="30"
                               step="1"
-                              value={agentForm.response_delay ?? 3}
-                              onChange={(e) => setAgentForm((p) => ({ ...p, response_delay: Math.min(30, Math.max(0, Number(e.target.value) || 0)) }))}
+                              value={agentForm.response_delay ?? ""}
+                              placeholder={`Padrão global: ${settings.ai_response_delay ?? 3}s`}
+                              onChange={(e) => setAgentForm((p) => ({ ...p, response_delay: e.target.value === "" ? null : Math.min(30, Math.max(0, Number(e.target.value) || 0)) }))}
                               style={fieldInputStyle}
                             />
                           </label>
