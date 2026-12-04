@@ -844,9 +844,9 @@ function normalizeAgent(body, current = {}) {
     response_delay: body.response_delay === undefined
       ? (current.response_delay === undefined || current.response_delay === null ? -1 : Math.min(30, Math.max(-1, Number(current.response_delay) || 0)))
       : (body.response_delay === null || body.response_delay === "" ? -1 : Math.min(30, Math.max(0, Number(body.response_delay) || 0))),
-    response_length: ["curta", "equilibrada", "detalhada", "personalizada"].includes(String(body.response_length ?? current.response_length ?? "equilibrada"))
-      ? String(body.response_length ?? current.response_length ?? "equilibrada")
-      : "equilibrada",
+    response_length: ["global", "curta", "equilibrada", "detalhada", "personalizada"].includes(String(body.response_length ?? current.response_length ?? "global"))
+      ? String(body.response_length ?? current.response_length ?? "global")
+      : "global",
     welcome_message: textField("welcome_message"),
     absence_message: textField("absence_message"),
 
@@ -1399,8 +1399,15 @@ async function handleAutomaticAIReply(conversationId, incomingMessage) {
 
     const history = latestMessages.slice(0, -1);
 
+    const effectiveAgent = {
+      ...agent,
+      response_length: agent.response_length === "global"
+        ? getSetting("ai_response_length", "equilibrada")
+        : agent.response_length,
+    };
+
     const responseText = await generateAgentResponse(
-      agent,
+      effectiveAgent,
       incomingMessage,
       history,
       { conversationId: id }
