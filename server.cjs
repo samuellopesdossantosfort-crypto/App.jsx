@@ -1545,7 +1545,8 @@ function updateConversationAI(conversationIds, enabled, agentId) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${HOST}:${PORT}`);
-  const route = url.pathname;
+  // Aceita chamadas diretas (/api/...) e chamadas via proxy do frontend (/local-api/api/...).
+  const route = url.pathname.replace(/^\/local-api(?=\/|$)/, "") || "/";
 
   console.log("REQUISIÇÃO:", req.method, route);
 
