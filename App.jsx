@@ -40,7 +40,6 @@ const emptyAgent = {
   response_delay: null,
   response_length: "equilibrada",
   rules: "",
-  knowledge_base: "",
   welcome_message: "",
   absence_message: "",
   is_active: false,
