@@ -202,6 +202,8 @@ const agentColumns = [
   ["business_hours", "TEXT DEFAULT ''"],
   ["whatsapp_accounts", "TEXT DEFAULT ''"],
   ["activation_keywords", "TEXT DEFAULT ''"],
+  ["response_delay", "INTEGER NOT NULL DEFAULT 3"],
+  ["response_length", "TEXT NOT NULL DEFAULT 'equilibrada'"],
 ];
 
 for (const [columnName, columnType] of agentColumns) {
@@ -234,7 +236,8 @@ const defaultSettings = [
   ["ai_default_provider", "ollama", "ai"],
   ["ai_default_model", "qwen3.5:4b", "ai"],
   ["ai_default_temperature", "0.7", "ai"],
-  ["ai_response_delay", "1", "ai"],
+  ["ai_response_delay", "3", "ai"],
+  ["ai_response_length", "equilibrada", "ai"],
   ["ai_max_history", "20", "ai"],
   ["ai_auto_reply", "true", "ai"],
 
@@ -281,6 +284,14 @@ const insertDefaultSettingsTransaction = db.transaction(() => {
 });
 
 insertDefaultSettingsTransaction();
+
+// Migra o antigo padrão de 1 segundo para 3 segundos sem sobrescrever
+// uma preferência que o usuário já tenha alterado manualmente.
+db.prepare(`
+  UPDATE app_settings
+  SET setting_value = '3', updated_at = CURRENT_TIMESTAMP
+  WHERE setting_key = 'ai_response_delay' AND setting_value = '1'
+`).run();
 
 // ======================================================
 // ÍNDICES
