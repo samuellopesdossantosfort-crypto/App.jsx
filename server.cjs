@@ -1324,10 +1324,17 @@ async function generateAgentResponse(
 
 const conversationsProcessing = new Set();
 
-async function handleAutomaticAIReply(conversationId, incomingMessage) {
+async function handleAutomaticAIReply(payload, legacyIncomingMessage) {
+  // whatsapp.cjs envia um objeto com conversationId, messageId e text.
+  // Mantém compatibilidade com chamadas antigas que enviem dois argumentos.
+  const isPayloadObject = payload && typeof payload === "object";
+  const conversationId = isPayloadObject ? payload.conversationId : payload;
+  const incomingMessage = isPayloadObject ? payload.text : legacyIncomingMessage;
+  const incomingMessageId = isPayloadObject ? Number(payload.messageId) : NaN;
   const id = Number(conversationId);
 
   if (!Number.isInteger(id) || id <= 0) return;
+  if (typeof incomingMessage !== "string" || !incomingMessage.trim()) return;
   if (conversationsProcessing.has(id)) return;
 
   conversationsProcessing.add(id);
@@ -1389,13 +1396,22 @@ async function handleAutomaticAIReply(conversationId, incomingMessage) {
       Math.max(1, Number(getSetting("ai_max_history", "20")) || 20)
     );
 
-    const latestMessages = db.prepare(`
-      SELECT sender, content
-      FROM messages
-      WHERE conversation_id = ?
-      ORDER BY id DESC
-      LIMIT ?
-    `).all(id, historyLimit).reverse();
+    const latestMessages = Number.isInteger(incomingMessageId) && incomingMessageId > 0
+      ? db.prepare(`
+          SELECT sender, content
+          FROM messages
+          WHERE conversation_id = ?
+            AND id <= ?
+          ORDER BY id DESC
+          LIMIT ?
+        `).all(id, incomingMessageId, historyLimit).reverse()
+      : db.prepare(`
+          SELECT sender, content
+          FROM messages
+          WHERE conversation_id = ?
+          ORDER BY id DESC
+          LIMIT ?
+        `).all(id, historyLimit).reverse();
 
     const history = latestMessages.slice(0, -1);
 
